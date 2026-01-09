@@ -1,11 +1,145 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>My First App</title>
+    <meta charset="UTF-8">
+    <title>Trident Wealth Investment Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+
+        .calculator {
+            max-width: 480px;
+            margin: auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .logo img {
+            max-width: 150px;
+            height: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #0066ff;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0052cc;
+        }
+
+        .result {
+            margin-top: 20px;
+            background: #eef3ff;
+            padding: 15px;
+            border-radius: 6px;
+        }
+    </style>
 </head>
+
 <body>
-<h1>Hello, I’m building an app 🚀</h1>
-<p>If you see this, everything is working.</p>
+
+<div class="calculator">
+
+    <!-- LOGO -->
+    <div class="logo">
+        <img src="images/Logo12.png" alt="Trident Wealth Logo">
+    </div>
+
+    <h1>Trident Wealth Investment Calculator</h1>
+
+    <label>Lump Sum Investment</label>
+    <input type="number" id="lumpSum" value="100000">
+
+    <label>Monthly Contribution</label>
+    <input type="number" id="monthly" value="2000">
+
+    <label>Annual Contribution Increase (%)</label>
+    <input type="number" id="increase" value="6">
+
+    <label>Annual Return (%)</label>
+    <input type="number" id="returnRate" value="10">
+
+    <label>Inflation Rate (%)</label>
+    <input type="number" id="inflation" value="5">
+
+    <label>Investment Duration (Years)</label>
+    <input type="number" id="years" value="20">
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div class="result" id="output"></div>
+
+</div>
+
+<script>
+function calculate() {
+    const lumpSum = parseFloat(document.getElementById("lumpSum").value) || 0;
+    let monthly = parseFloat(document.getElementById("monthly").value) || 0;
+    const increaseRate = (parseFloat(document.getElementById("increase").value) || 0) / 100;
+    const annualReturn = (parseFloat(document.getElementById("returnRate").value) || 0) / 100;
+    const inflation = (parseFloat(document.getElementById("inflation").value) || 0) / 100;
+    const years = parseInt(document.getElementById("years").value) || 0;
+
+    const monthlyReturn = annualReturn / 12;
+    let fvRecurring = 0;
+
+    // Loop through each year for escalating contributions
+    for (let year = 0; year < years; year++) {
+        for (let month = 0; month < 12; month++) {
+            fvRecurring = fvRecurring * (1 + monthlyReturn) + monthly;
+        }
+        monthly *= (1 + increaseRate);
+    }
+
+    const fvLumpSum = lumpSum * Math.pow(1 + monthlyReturn, years * 12);
+    const nominalValue = fvLumpSum + fvRecurring;
+    const realValue = nominalValue / Math.pow(1 + inflation, years);
+
+    document.getElementById("output").innerHTML = `
+        <strong>Nominal Value:</strong> ${nominalValue.toFixed(2)}<br>
+        <strong>Real Value (After Inflation):</strong> ${realValue.toFixed(2)}
+    `;
+}
+</script>
+
 </body>
 </html>
