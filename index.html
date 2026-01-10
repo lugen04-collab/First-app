@@ -1,9 +1,8 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Trident Wealth Investment Calculator</title>
+    <title>Xtra Max Allocation</title>
 
     <style>
         body {
@@ -12,12 +11,12 @@
             padding: 30px;
         }
 
-        .calculator {
-            max-width: 480px;
+        .app {
+            max-width: 460px;
             margin: auto;
             background: #ffffff;
             padding: 25px;
-            border-radius: 10px;
+            border-radius: 12px;
             box-shadow: 0 6px 20px rgba(0,0,0,0.1);
         }
 
@@ -31,15 +30,15 @@
             height: auto;
         }
 
-        h1 {
+        h2 {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
 
         label {
             font-weight: bold;
-            margin-top: 15px;
             display: block;
+            margin-top: 15px;
         }
 
         input {
@@ -70,73 +69,82 @@
             margin-top: 20px;
             background: #eef3ff;
             padding: 15px;
-            border-radius: 6px;
+            border-radius: 8px;
+            line-height: 1.7;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #003399;
+        }
+
+        .divider {
+            margin: 10px 0;
+            border-top: 1px solid #ccc;
         }
     </style>
 </head>
 
 <body>
 
-<div class="calculator">
+<div class="app">
 
     <!-- LOGO -->
     <div class="logo">
-        <img src="images/Logo12.png" alt="Trident Wealth Logo">
+        <img src="images/Logo12.png" alt="Xtra Max Allocation Logo">
     </div>
 
-    <h1>Trident Wealth Investment Calculator</h1>
+    <h2>Xtra Max Allocation</h2>
 
-    <label>Lump Sum Investment</label>
-    <input type="number" id="lumpSum" value="100000">
+    <label>Investment Amount</label>
+    <input type="number" id="investment" value="100000">
 
-    <label>Monthly Contribution</label>
-    <input type="number" id="monthly" value="2000">
-
-    <label>Annual Contribution Increase (%)</label>
-    <input type="number" id="increase" value="6">
-
-    <label>Annual Return (%)</label>
-    <input type="number" id="returnRate" value="10">
-
-    <label>Inflation Rate (%)</label>
-    <input type="number" id="inflation" value="5">
-
-    <label>Investment Duration (Years)</label>
-    <input type="number" id="years" value="20">
+    <label>Growth Rate (% per year)</label>
+    <input type="number" id="growth" value="12">
 
     <button onclick="calculate()">Calculate</button>
 
     <div class="result" id="output"></div>
-
 </div>
 
 <script>
+function formatZAR(amount) {
+    return "R " + amount.toLocaleString("en-ZA", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
 function calculate() {
-    const lumpSum = parseFloat(document.getElementById("lumpSum").value) || 0;
-    let monthly = parseFloat(document.getElementById("monthly").value) || 0;
-    const increaseRate = (parseFloat(document.getElementById("increase").value) || 0) / 100;
-    const annualReturn = (parseFloat(document.getElementById("returnRate").value) || 0) / 100;
-    const inflation = (parseFloat(document.getElementById("inflation").value) || 0) / 100;
-    const years = parseInt(document.getElementById("years").value) || 0;
+    const investment = parseFloat(document.getElementById("investment").value) || 0;
+    const growthRate = (parseFloat(document.getElementById("growth").value) || 0) / 100;
 
-    const monthlyReturn = annualReturn / 12;
-    let fvRecurring = 0;
+    const years = 5;
+    const extraRate = 0.05;
 
-    // Loop through each year for escalating contributions
-    for (let year = 0; year < years; year++) {
-        for (let month = 0; month < 12; month++) {
-            fvRecurring = fvRecurring * (1 + monthlyReturn) + monthly;
-        }
-        monthly *= (1 + increaseRate);
-    }
+    const withoutExtra = investment * Math.pow(1 + growthRate, years);
+    const withExtraInitial = investment * (1 + extraRate);
+    const withExtra = withExtraInitial * Math.pow(1 + growthRate, years);
 
-    const fvLumpSum = lumpSum * Math.pow(1 + monthlyReturn, years * 12);
-    const nominalValue = fvLumpSum + fvRecurring;
-    const realValue = nominalValue / Math.pow(1 + inflation, years);
+    const difference = withExtra - withoutExtra;
 
     document.getElementById("output").innerHTML = `
-        <strong>Nominal Value:</strong> ${nominalValue.toFixed(2)}<br>
-        <strong>Real Value (After Inflation):</strong> ${realValue.toFixed(2)}
+        <div><strong>Investment Term:</strong> 5 years</div>
+
+        <div class="divider"></div>
+
+        <div><strong>Without Xtra Max Allocation:</strong></div>
+        <div class="highlight">${formatZAR(withoutExtra)}</div>
+
+        <div class="divider"></div>
+
+        <div><strong>With Xtra Max Allocation (5%):</strong></div>
+        <div class="highlight">${formatZAR(withExtra)}</div>
+
+        <div class="divider"></div>
+
+        <div><strong>Additional Value from Xtra Max:</strong></div>
+        <div class="highlight">${formatZAR(difference)}</div>
     `;
 }
 </script>
